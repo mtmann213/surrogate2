@@ -1,0 +1,115 @@
+# Surrogate2 Bidirectional Missile Datalink Configuration
+# Default configuration - modify for your setup
+
+rf:
+  device: "b210"
+  serial: null  # Optional: specify USRP serial for multi-device setups
+  master_clock_rate: 30000000  # 30 MHz
+  sample_rate: 1000000  # 1 MHz
+  gain: 30  # 0-60 dB
+  antenna: "TX/RX"
+
+frequency:
+  center: 2400000000  # 2.4 GHz
+  channelization: 10000000  # 10 MHz
+  hopping:
+    enable: true
+    type: "fast_hop"  # "fixed", "fast_hop", "slow_hop", "sequential", "pseudo_random", "custom"
+    pattern: "custom"
+    frequencies:
+      - 2400000000  # 2.40 GHz
+      - 2420000000  # 2.42 GHz
+      - 2440000000  # 2.44 GHz
+      - 2460000000  # 2.46 GHz
+      - 2480000000  # 2.48 GHz
+      - 2500000000  # 2.50 GHz
+      - 2520000000  # 2.52 GHz
+      - 2540000000  # 2.54 GHz
+      - 2560000000  # 2.56 GHz
+      - 2580000000  # 2.58 GHz
+    seed: 12345
+    dwell_time: 0.001  # 1ms per frequency
+    transition_time: 0.000001  # 1µs hop transition
+
+timing:
+  pps_source: "external"  # "external", "internal", "gpsdo"
+  sync_to_pps: true
+  burst:
+    enable: true
+    update_period: 0.1  # 100ms between bursts
+    first_duration: 0.05  # 50ms first burst after PPS
+    jitter: 0.000001  # ±1µs timing jitter
+  transition:
+    enable: true
+    time: 0.0
+
+modulation:
+  chip_rate: 1000000  # 1 Mcps
+  chip_modulation: "bpsk"  # "bpsk", "qpsk", "ccsk", "ook"
+  spreading:
+    enable: true
+    code_type: "gold"  # "gold", "walsh", "pn"
+    code_length: 1023  # 1023, 2047, 4095 (Gold), 64/256 (Walsh)
+    code_seed: 12345
+
+data:
+  bit_rate: 50000  # 50 kbps
+  bit_modulation: "bpsk"  # "bpsk", "qpsk"
+  frame:
+    preamble: "10101010"  # Preamble pattern (binary string)
+    syncword: "1110011010011100"  # 16-bit sync (invariant)
+    header_length: 16  # Header bits
+    invariant:  # Invariant sections in frame
+      - position: 0
+        length: 16
+        pattern: "syncword"
+      - position: 16
+        length: 8
+        pattern: "frame_type"
+    max_data_length: 256  # Max data bytes per frame
+  crc: "crc16"  # "crc8", "crc16", "crc32"
+  fec: "none"  # "none", "conv", "rs"
+
+io:
+  tx_source:
+    type: "zmq"  # "zmq", "udp", "fifo", "socket"
+    endpoint: "tcp://localhost:5555"
+  rx_output:
+    type: "zmq"  # "zmq", "udp", "fifo", "socket"
+    endpoint: "tcp://localhost:5556"
+
+duplex:
+  mode: "full_duplex"  # "half_duplex", "full_duplex", "dual_station"
+  switch_time: 0.001  # TDD switch time (1ms)
+  rx_antenna: "RX2"  # Separate RX antenna for full-duplex
+
+anomaly:
+  enable: false  # Enable anomaly injection
+  log_file: true
+  log_level: "info"  # "debug", "info", "warning", "error"
+  types:
+    bit_flip:
+      enable: false
+      probability: 0.001  # 0.1% bit error rate
+    frame_drop:
+      enable: false
+      probability: 0.01  # 1% frame drop rate
+    frame_duplicate:
+      enable: false
+      probability: 0.01  # 1% duplicate rate
+    freq_offset:
+      enable: false
+      offset_hz: 1000  # Offsets from hop frequency by this amount
+
+logging:
+  enable: true
+  file: "surrogate.log"
+  level: "debug"  # "debug", "info", "warning", "error"
+  log_timing: true
+  log_transmissions: true
+
+control:
+  enable: true
+  zmq_endpoint: "tcp://*:5557"
+  http_endpoint: "localhost:8080"
+  config_watch: true  # Watch config file for changes
